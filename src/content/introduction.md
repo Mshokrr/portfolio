@@ -13,6 +13,7 @@ date: 2026-11-17
 cover: 'https://images.unsplash.com/photo-1606043526494-a853922f42e8?q=80&w=1770&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'
 hidden: false
 featured: true
+order: 0
 tags: ['hello', 'intro', 'engineering']
 ---
 

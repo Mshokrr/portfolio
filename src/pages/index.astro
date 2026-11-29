@@ -6,7 +6,9 @@ import StickyHeader from '../components/StickyHeader.astro';
 import FeaturedArticle from '../components/FeaturedArticle.astro';
 import Sidebar from '../components/Sidebar.astro';
 
-const posts = await getCollection('posts', ({ data }) => data.featured);
+const posts = (await getCollection('posts', ({ data }) => data.featured)).sort(
+  (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
+);
 const featured = await getCollection('featured', ({ data }) => !data.hidden);
 
 const pinned = posts[0];
@@ -34,6 +36,8 @@ const pinned = posts[0];
             annotation={post.data.annotation}
             excerpt={post.data.excerpt}
             href={`/blog/${post.id}`}
+            url={post.data.url}
+            urlLabel={post.data.urlLabel}
           />
         ))
       }

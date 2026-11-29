@@ -9,9 +9,11 @@ interface Props {
   annotation: string;
   excerpt: string;
   href: string;
+  url?: string;
+  urlLabel?: string;
 }
 
-const { bigTitle, date, emphasis, headline, cover, author, annotation, excerpt, href } =
+const { bigTitle, date, emphasis, headline, cover, author, annotation, excerpt, href, url, urlLabel } =
   Astro.props;
 
 const formatted = new Intl.DateTimeFormat('en-GB', {
@@ -50,6 +52,14 @@ const parts = emphasis ? headline.split('{emphasis}') : [headline];
       {annotation && <span>{annotation}</span>}
     </div>
     <p>{excerpt}</p>
+    {
+      url && (
+        <a class="live-link" href={url} target="_blank" rel="noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
+          {urlLabel ?? 'Try it live'}
+        </a>
+      )
+    }
     <a href={href}>
       <svg
         xmlns="http://www.w3.org/2000/svg"

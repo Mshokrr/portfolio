@@ -24,6 +24,8 @@ const schema = z.object({
   order: z.number().default(0),
   hidden: z.boolean().default(false),
   url: z.string().url().optional(),
+  // Button text for `url` on posts (live demo, repo, ...)
+  urlLabel: z.string().default('Try it live'),
 });
 
 const posts = defineCollection({
