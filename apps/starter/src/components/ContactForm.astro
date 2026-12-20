@@ -1,0 +1,202 @@
+---
+import SocialLinks from "./SocialLinks.astro"
+
+// A short contact form for the footer. It posts to Formspree, as the old site's
+// contact page did: in the background with JavaScript, so the visitor stays on
+// the page and sees the answer here; without it, as a plain form, and
+// Formspree shows its own page. A hidden field catches bots.
+const action = "https://formspree.io/f/mjywgpjo"
+const email = "mohamedshokr@gmail.com"
+---
+
+<section class="grid contact" aria-labelledby="contact-title">
+  <div class="intro">
+    <h2 class="display" id="contact-title">
+      Say hello
+    </h2>
+    <p>
+      A question, some work, or just hello: send a note and I'll write back. Or email{" "}
+      <a href={`mailto:${email}`}>{email}</a>.
+    </p>
+    <div class="social">
+      <SocialLinks />
+    </div>
+  </div>
+
+  <form class="form" action={action} method="POST" data-email={email}>
+    <label class="field">
+      <span class="tick tick-inset">Name</span>
+      <input type="text" name="name" autocomplete="name" required />
+    </label>
+    <label class="field">
+      <span class="tick tick-inset">Email</span>
+      <input type="email" name="email" autocomplete="email" required />
+    </label>
+    <label class="field message">
+      <span class="tick tick-inset">Message</span>
+      <textarea name="message" rows="3" required></textarea>
+    </label>
+    <input type="hidden" name="_subject" value="New message from your portfolio" />
+    {/* Honeypot: bots fill it in, people never see it. */}
+    <input class="gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <div class="send">
+      <button class="button" type="submit">
+        Send
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M3 1.5 6.5 5 3 8.5" />
+        </svg>
+      </button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</section>
+
+<script>
+  // Send in the background and answer in place. Without JavaScript the form
+  // still posts normally.
+  const form = document.querySelector<HTMLFormElement>(".contact .form")
+  const status = form?.querySelector<HTMLElement>(".status")
+  const button = form?.querySelector<HTMLButtonElement>("button[type=submit]")
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault()
+    if (!status || !button) return
+    button.disabled = true
+    status.dataset.state = "sending"
+    status.textContent = "Sending…"
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      })
+      if (!response.ok) throw new Error(String(response.status))
+      form.reset()
+      status.dataset.state = "sent"
+      status.textContent = "Thanks, your message is on its way. I'll get back to you soon."
+    } catch {
+      status.dataset.state = "error"
+      status.textContent = `Something went wrong. Please try again, or email me at ${form.dataset.email}.`
+    } finally {
+      button.disabled = false
+    }
+  })
+</script>
+
+<style>
+  /* The words over the first two columns, the form over the last two. */
+  .contact {
+    padding: 96px 0 72px;
+    align-items: start;
+  }
+  .intro {
+    grid-column: 1 / 3;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.5vw, 2rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  .intro p {
+    margin: 20px 0 0;
+    max-width: 30em;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .social {
+    margin-top: 24px;
+  }
+  .intro p a {
+    color: var(--ink);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  /* Name and email side by side, the message under them. The gap is two
+     gutters, so the email field starts on the fourth column, as its tick does. */
+  .form {
+    grid-column: 3 / 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px calc(2 * var(--gutter));
+  }
+  .field {
+    display: grid;
+    gap: 8px;
+  }
+  .field span {
+    font-size: 0.95rem;
+  }
+  .message,
+  .send {
+    grid-column: 1 / -1;
+  }
+  input,
+  textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-family: var(--text);
+    font-size: 1.05rem;
+    line-height: 1.4;
+    transition:
+      border-color 0.15s ease-out,
+      box-shadow 0.15s ease-out;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 6.5em;
+  }
+  input:hover,
+  textarea:hover {
+    border-color: color-mix(in srgb, var(--ink) 32%, transparent);
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  .gotcha {
+    display: none;
+  }
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 4px;
+  }
+  .status {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .status:empty {
+    display: none;
+  }
+  .status[data-state="sent"],
+  .status[data-state="error"] {
+    color: var(--ink);
+  }
+
+  @media (max-width: 860px) {
+    .contact {
+      padding: 72px 0 56px;
+      row-gap: 32px;
+    }
+  }
+  @media (max-width: 500px) {
+    .form {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

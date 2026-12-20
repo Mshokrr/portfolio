@@ -1,0 +1,91 @@
+---
+// Career steps, one a row, ruled like a table on the four columns: the years,
+// the role and where, then a line on what it was. Each row opens its step's
+// page. On the homepage, the experience page and under a step.
+import { hrefOf, periodOf, type Post } from "../lib/content"
+
+interface Props {
+  steps: Post[]
+}
+
+const { steps } = Astro.props
+---
+
+<ol class="steps">
+  {steps.map((step) => {
+    const { data } = step
+    return (
+      <li id={data.slug}>
+        <a class="grid step" href={hrefOf(step)}>
+          <span class="tick period">{periodOf(step)}</span>
+          <span class="what">
+            <span class="role display">{data.role ?? data.title}</span>
+            <span class="where">
+              {[data.client ?? data.title, data.location].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+          <span class="summary">{data.subtitle ?? data.summary}</span>
+        </a>
+      </li>
+    )
+  })}
+</ol>
+
+<style>
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--grid);
+  }
+  li {
+    scroll-margin-top: 24px;
+  }
+  .step {
+    padding: 28px 0;
+    border-top: 1px solid var(--grid);
+    align-items: first baseline;
+    text-decoration: none;
+    transition: background-color 0.15s ease-out;
+  }
+  .step:hover {
+    background: var(--band);
+  }
+  .period {
+    grid-column: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .what {
+    grid-column: 2 / 4;
+    display: grid;
+    gap: 6px;
+  }
+  .role {
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .step:hover .role {
+    color: var(--accent);
+  }
+  .where {
+    color: var(--muted);
+  }
+  .summary {
+    grid-column: 4;
+    font-family: var(--text);
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  /* One column on a phone (as every grid): the years, then the role, then the line. */
+  @media (max-width: 860px) {
+    .what {
+      margin-top: 8px;
+    }
+    .summary {
+      margin-top: 12px;
+    }
+  }
+</style>

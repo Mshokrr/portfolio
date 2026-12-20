@@ -1,0 +1,214 @@
+---
+// The landing page: who the site belongs to (the first user, by their order),
+// the posts flagged as featured, the career, a little of the work, and the
+// latest from the journal. Every section comes from Nohead posts, and one with
+// nothing to show is left out.
+import Base from "../layouts/Base.astro"
+import CareerList from "../components/CareerList.astro"
+import JournalStrip from "../components/JournalStrip.astro"
+import ProjectCards from "../components/ProjectCards.astro"
+import SectionHead from "../components/SectionHead.astro"
+import SocialLinks from "../components/SocialLinks.astro"
+import { allPosts, career, listed, posts, projects, resume, users, type Post } from "../lib/content"
+
+const owner = users[0]?.data
+const firstName = owner?.name.split(" ")[0]
+
+/** Hand-ordered first, then the newest. */
+const byOrder = (a: Post, b: Post) =>
+  (a.data.order ?? Infinity) - (b.data.order ?? Infinity) || b.data.date.getTime() - a.data.date.getTime()
+
+// Featured journal posts and projects: the ones a strip of cards can show.
+const featured = allPosts
+  .filter(({ data }) => data.featured && (data.kind === "journal" || data.kind === "project"))
+  .filter(listed)
+  .sort(byOrder)
+  .slice(0, 4)
+const latest = posts.filter((post) => !featured.includes(post)).slice(0, 4)
+const work = projects.slice(0, 2)
+const steps = career
+---
+
+<Base description={owner?.bio}>
+  <section class="grid intro">
+    <div class="hello">
+      {owner && <p class="tick tick-inset label">{[owner.role, owner.studio].filter(Boolean).join(" · ")}</p>}
+      <h1 class="display">{firstName ? `Hello, I'm ${firstName}.` : "Hello."}</h1>
+    </div>
+    <div class="lede">
+      {owner && <p>{owner.bio}</p>}
+      <nav class="links" aria-label="Start here">
+        {/* TEMPORARILY DISABLED: the Work page.
+        <a class="more" href="/work">
+          See the work
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1.5 6.5 5 3 8.5" />
+          </svg>
+        </a>
+        */}
+        <a class="more" href="/journal">
+          Read the journal
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1.5 6.5 5 3 8.5" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  {/* Links to my profiles, and the résumé: one ruled row under the intro. */}
+  <section class="grid elsewhere" aria-label="Links">
+    <p class="tick elsewhere-label">Links</p>
+    <div class="elsewhere-links">
+      <SocialLinks />
+    </div>
+    <div class="elsewhere-resume">
+      <a class="button" href={resume.href} target="_blank" rel="noopener">
+        {resume.label}
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M3 7 7 3M3.8 3H7v3.2" />
+        </svg>
+        <span class="visually-hidden"> (PDF, opens in a new tab)</span>
+      </a>
+    </div>
+  </section>
+
+  {featured.length > 0 && <JournalStrip posts={featured} heading="Featured" />}
+
+  {steps.length > 0 && (
+    <section class="section" aria-labelledby="experience-title">
+      <SectionHead
+        id="experience-title"
+        heading="Experience"
+        more={{ href: "/experience", label: "Full experience" }}
+      />
+      <CareerList steps={steps} />
+    </section>
+  )}
+
+  {/* TEMPORARILY DISABLED: the "Selected work" section, which leads into the Work pages.
+      Uncomment to bring it back, with its "All work" link.
+  {work.length > 0 && (
+    <section class="section" aria-labelledby="work-title">
+      <SectionHead id="work-title" heading="Selected work" more={{ href: "/work", label: "All work" }} />
+      <ProjectCards projects={work} />
+    </section>
+  )}
+  */}
+
+  {latest.length > 0 && (
+    <JournalStrip posts={latest} heading="From the journal" more={{ href: "/journal", label: "All posts" }} />
+  )}
+</Base>
+
+<style>
+  /* The heading and its label over three columns, the words beside them in
+     the fourth, both ending on the same line. */
+  .intro {
+    padding: 96px 0 24px;
+    align-items: end;
+  }
+  .hello {
+    grid-column: 1 / 4;
+  }
+  .label {
+    margin: 0 0 20px;
+  }
+  h1 {
+    margin: 0;
+    max-width: 12em;
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lede {
+    grid-column: 4;
+  }
+  .lede p {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-top: 20px;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .more svg {
+    width: 0.7em;
+    height: 0.7em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease-out;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .more:hover svg {
+      transform: translateX(3px);
+    }
+  }
+  .section {
+    padding-top: 120px;
+  }
+
+  /* The row under the intro, ruled like the career rows: a label on the first
+     guide, the links over the middle columns, the résumé at the end. */
+  .elsewhere {
+    margin-top: 72px;
+    padding: 20px 0;
+    border-top: 1px solid var(--grid);
+    border-bottom: 1px solid var(--grid);
+    align-items: center;
+  }
+  .elsewhere-label {
+    grid-column: 1;
+    margin: 0;
+  }
+  .elsewhere-links {
+    grid-column: 2 / 4;
+  }
+  .elsewhere-resume {
+    grid-column: 4;
+    justify-self: end;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      padding-bottom: 0;
+    }
+    .elsewhere {
+      margin-top: 48px;
+      row-gap: 12px;
+    }
+    .elsewhere-resume {
+      justify-self: start;
+    }
+    .lede {
+      grid-column: 1 / -1;
+      margin-top: 24px;
+      max-width: 36em;
+    }
+  }
+</style>
