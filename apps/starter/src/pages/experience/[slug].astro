@@ -1,0 +1,194 @@
+---
+// One career step, laid out like a project: the company, the facts of the
+// role, then the post's body. The other steps follow.
+import Base from "../../layouts/Base.astro"
+import CareerList from "../../components/CareerList.astro"
+import SectionHead from "../../components/SectionHead.astro"
+import { render } from "astro:content"
+import { allCareer, career, periodOf, photoOf, type Post } from "../../lib/content"
+
+export function getStaticPaths() {
+  return allCareer.map((step) => ({ params: { slug: step.data.slug }, props: { step } }))
+}
+
+const { step } = Astro.props as { step: Post }
+const data = step.data
+const { Content } = await render(step)
+const others = career.filter((other) => other.id !== step.id)
+// The facts a step has; every one is optional.
+const facts = (
+  [
+    ["Role", data.role],
+    ["Years", periodOf(step)],
+    ["Location", data.location],
+    ["Stack", data.services?.join(", ")],
+  ] as [string, string | undefined][]
+).filter((fact): fact is [string, string] => Boolean(fact[1]))
+---
+
+<Base
+  unlisted={Boolean(step.data.hidden)}
+  title={data.title}
+  description={data.summary}
+  image={photoOf(data.cover)}
+>
+  <article>
+    <header class="grid head">
+      <p class="tick label">
+        <a href="/experience">Experience</a>
+      </p>
+      <h1 class="display">{data.client ?? data.title}</h1>
+      <p class="lede text">{data.summary}</p>
+      {data.link && (
+        <a class="button" href={data.link}>
+          {data.link_label ?? "Visit"}
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1.5 6.5 5 3 8.5" />
+          </svg>
+        </a>
+      )}
+    </header>
+
+    {facts.length > 0 && (
+      <dl class="grid facts">
+        {facts.map(([term, value]) => (
+          <div>
+            <dt class="tick tick-inset">{term}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    <div class="grid body">
+      <p class="tick aside">The role</p>
+      <div class="prose text">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  {others.length > 0 && (
+    <section class="more" aria-labelledby="more-experience-title">
+      <SectionHead
+        id="more-experience-title"
+        heading="More experience"
+        more={{ href: "/experience", label: "Full experience" }}
+      />
+      <CareerList steps={others} />
+    </section>
+  )}
+</Base>
+
+<style>
+  /* As a project's page. */
+  .head {
+    padding: 96px 0 0;
+  }
+  .head > * {
+    grid-column: 1 / 4;
+  }
+  .label {
+    margin: 0 0 12px;
+  }
+  .label a {
+    color: var(--accent);
+    font-weight: 600;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    font-size: 1.1rem;
+    text-decoration: none;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lede {
+    max-width: 32em;
+    margin: 28px 0 0;
+    font-size: 1.35rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  /* The link: the site's button (global.css), under the summary. */
+  .button {
+    justify-self: start;
+    margin: 28px 0 0 var(--gutter);
+  }
+
+  .facts {
+    margin: 64px 0 0;
+    row-gap: 24px;
+  }
+  .facts dt {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .facts dd {
+    margin: 6px 0 0;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  .body {
+    padding-top: 80px;
+  }
+  .aside {
+    grid-column: 1;
+    align-self: start;
+    margin: 0;
+    color: var(--muted);
+  }
+  .prose {
+    grid-column: 2 / 5;
+    font-size: 1.2rem;
+    line-height: 1.65;
+  }
+  .prose :global(p),
+  .prose :global(ul) {
+    max-width: 36em;
+  }
+  .prose :global(p:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(h2) {
+    margin: 2em 0 0.6em;
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(li) {
+    margin: 0.5em 0;
+  }
+  .prose :global(ul > li::marker) {
+    color: var(--faint);
+  }
+  .prose :global(strong) {
+    font-family: var(--sans);
+    font-weight: 700;
+  }
+
+  .more {
+    padding-top: 120px;
+  }
+
+  @media (max-width: 860px) {
+    .facts {
+      grid-template-columns: 1fr 1fr;
+    }
+    .facts > div {
+      grid-column: auto !important;
+    }
+    /* Above the text, not beside it: room before the text starts. */
+    .aside {
+      margin-bottom: 20px;
+    }
+  }
+</style>

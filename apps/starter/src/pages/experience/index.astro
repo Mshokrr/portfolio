@@ -1,0 +1,66 @@
+---
+// The experience page: every career step, the latest first. Each is a post of
+// kind career, with its own page.
+import Base from "../../layouts/Base.astro"
+import CareerList from "../../components/CareerList.astro"
+import { career } from "../../lib/content"
+
+const steps = career
+const since = steps.at(-1)?.data.date.getUTCFullYear()
+const description = since
+  ? `${steps.length} ${steps.length === 1 ? "role" : "roles"} since ${since}, the latest first: where, what the job was, and what came of it.`
+  : undefined
+---
+
+<Base title="Experience" description={description}>
+  <section class="grid intro">
+    <h1 class="display">Experience</h1>
+    {description && <p>{description}</p>}
+  </section>
+
+  {steps.length > 0 ? (
+    <CareerList steps={steps} />
+  ) : (
+    <p class="grid empty">
+      <span>Nothing here yet.</span>
+    </p>
+  )}
+</Base>
+
+<style>
+  /* As the work page's intro: a large heading, the words in the fourth column. */
+  .intro {
+    padding: 96px 0 72px;
+    align-items: last baseline;
+  }
+  h1 {
+    grid-column: 1 / 4;
+    margin: 0;
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+  .intro p {
+    grid-column: 4;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .empty {
+    color: var(--muted);
+  }
+  .empty span {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 860px) {
+    .intro {
+      padding-bottom: 48px;
+    }
+    .intro p {
+      grid-column: 1 / -1;
+      margin-top: 20px;
+    }
+  }
+</style>

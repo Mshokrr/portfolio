@@ -1,0 +1,58 @@
+---
+// The work: every project, then the latest from the journal. (The homepage
+// before src/pages/index.astro became a landing page.)
+import Base from "../../layouts/Base.astro"
+import JournalStrip from "../../components/JournalStrip.astro"
+import ProjectCards from "../../components/ProjectCards.astro"
+import { posts, projects } from "../../lib/content"
+---
+
+<Base title="Work" description="Projects by Mohamed Shokr: things I've built, on my own and with others.">
+  <section class="grid intro">
+    <h1 class="display">Work</h1>
+    <p>Things I've built, on my own and with others.</p>
+  </section>
+
+  <section aria-label="Work">
+    <ProjectCards projects={projects} eager />
+  </section>
+
+  <JournalStrip
+    posts={posts.slice(0, 4)}
+    heading="From the journal"
+    more={{ href: "/journal", label: "All posts" }}
+  />
+</Base>
+
+<style>
+  .intro {
+    padding: 96px 0 72px;
+    align-items: last baseline;
+  }
+  h1 {
+    grid-column: 1 / 4;
+    margin: 0;
+    max-width: 12em;
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .intro p {
+    grid-column: 4;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      padding-bottom: 48px;
+    }
+    .intro p {
+      margin-top: 20px;
+    }
+  }
+</style>

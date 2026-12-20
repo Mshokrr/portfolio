@@ -1,0 +1,204 @@
+# Nohead schema: nohead schema diff | push. Collections are keyed by slug,
+# fields by API key (renaming a key is a new field). Field order is kept.
+# The template's original five collections are kept in nohead.schema.outdated.yml.
+#
+# Two collections: users, and posts. Everything on the site is a post; its
+# `kind` says where it belongs (the journal, the work, the experience page,
+# a standalone page), and the flags say how it is shown. A user authors
+# posts, as people authored posts before.
+#
+# Nohead can't make a field required for one kind only, so fields that only
+# some kinds use are optional; each one's description says which kinds use it.
+collections:
+  users:
+    description: The people who write posts. Each has a page.
+    fields:
+      name:
+        type: text
+        required: true
+        max_length: 120
+      slug:
+        type: text
+        required: true
+        format: slug
+        description: The address of their page, /team/<slug>.
+      role:
+        type: text
+        required: true
+        max_length: 120
+      studio:
+        type: text
+        required: true
+        max_length: 60
+      bio:
+        type: long_text
+        required: true
+        max_length: 600
+      portrait:
+        type: asset
+        required: true
+        description: A square photo; it is shown in black and white.
+        accepted_types:
+          - image/*
+      website:
+        type: text
+        format: url
+      order:
+        type: integer
+        required: true
+        description: Their place on the Team page, from 1.
+        search:
+          sortable: true
+
+  # Was posts + projects + pages (and categories, now a field).
+  posts:
+    description: Everything on the site. `kind` says where a post belongs.
+    public_search: true
+    fields:
+      # ---- Every post ------------------------------------------------------
+      title:
+        type: text
+        required: true
+        max_length: 120
+      slug:
+        type: text
+        required: true
+        format: slug
+        description: Its address. Journal /posts/<slug>, project /work/<slug>, page /<slug>.
+      kind:
+        type: enum
+        required: true
+        options:
+          - journal
+          - project
+          - career
+          - page
+        description: Where it belongs. Journal post, work project, a step on the experience page, or a standalone page.
+        search:
+          filterable: true
+      date:
+        type: date
+        required: true
+        description: Journal, the day it was written. Project, when it was finished. Career, when the role started. Page, when it was last revised.
+        search:
+          sortable: true
+      authors:
+        type: relation
+        required: true
+        multiple: true
+        description: Who wrote it. One, or two for a post written together.
+        collection: users
+        search:
+          searchable:
+            - name
+          returned:
+            - name
+      summary:
+        type: long_text
+        required: true
+        max_length: 400
+        description: Shown under the title, in lists and in link previews. (Pages' `description` folds in here.)
+      body:
+        type: rich_text
+        required: true
+        description: The post itself. (Projects' `case_study` folds in here.)
+        search:
+          returned: false
+      cover:
+        type: asset
+        description: The main image. Its alt text describes it. (Pages' `photo` folds in here.)
+        accepted_types:
+          - image/*
+      tags:
+        type: text
+        multiple: true
+        search:
+          filterable: true
+
+      # ---- Flags: how and where it is shown --------------------------------
+      featured:
+        type: boolean
+        description: Shown on the homepage.
+        search:
+          filterable: true
+      hidden:
+        type: boolean
+        description: Published, so its own page works, but left out of every list.
+        search:
+          filterable: true
+      order:
+        type: integer
+        description: Its place in a hand-ordered list (the homepage's work, featured posts), from 1. Empty sorts by date.
+        search:
+          sortable: true
+
+      # ---- Journal ---------------------------------------------------------
+      category:
+        type: text
+        max_length: 60
+        description: Journal. Its section, for example Essays or Notes. (Was a relation to `categories`.)
+        search:
+          filterable: true
+
+      # ---- Journal, project and career -------------------------------------
+      subtitle:
+        type: text
+        max_length: 160
+        description: A line under the title, for example "Step 1 of 5" or the role's one-line pitch.
+      link:
+        type: text
+        format: url
+        description: A live demo, repository or company site.
+      link_label:
+        type: text
+        max_length: 40
+        description: The button's text for `link`, for example "Try it live".
+
+      # ---- Project and career ----------------------------------------------
+      client:
+        type: text
+        max_length: 120
+        description: Project, who it was for. Career, the company.
+      location:
+        type: text
+        max_length: 120
+        description: Project or career. Where it happened, as a visitor would say it.
+      services:
+        type: text
+        multiple: true
+        description: Project or career. What you did, or the stack.
+      end_date:
+        type: date
+        description: Career, when the role ended (empty means present). Project, when it ended, if it ran over time.
+      role:
+        type: text
+        max_length: 120
+        description: Career. Your title in the role.
+
+      # ---- Project ---------------------------------------------------------
+      year:
+        type: integer
+        min: 1900
+        max: 2100
+        description: Project. The year shown with it.
+      gallery:
+        type: asset
+        multiple: true
+        description: Project. The photos, in order; each one's alt text describes it.
+        accepted_types:
+          - image/*
+      testimonial_quote:
+        type: long_text
+        name: Client's quote
+        max_length: 600
+        description: Project.
+      testimonial_name:
+        type: text
+        name: Quoted by
+        max_length: 120
+        description: Project.
+      testimonial_role:
+        type: text
+        name: Their role
+        max_length: 120
+        description: Project.
