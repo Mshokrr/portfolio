@@ -13,8 +13,19 @@ interface Props {
   urlLabel?: string;
 }
 
-const { bigTitle, date, emphasis, headline, cover, author, annotation, excerpt, href, url, urlLabel } =
-  Astro.props;
+const {
+  bigTitle,
+  date,
+  emphasis,
+  headline,
+  cover,
+  author,
+  annotation,
+  excerpt,
+  href,
+  url,
+  urlLabel,
+} = Astro.props;
 
 const formatted = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -55,7 +66,21 @@ const parts = emphasis ? headline.split('{emphasis}') : [headline];
     {
       url && (
         <a class="live-link" href={url} target="_blank" rel="noopener">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <>
+              <path d="M7 17L17 7" />
+              <path d="M8 7h9v9" />
+            </>
+          </svg>
           {urlLabel ?? 'Try it live'}
         </a>
       )

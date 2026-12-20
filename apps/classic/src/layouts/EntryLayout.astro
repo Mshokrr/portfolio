@@ -66,7 +66,21 @@ const meta = [data.author, entryPeriod(data), data.annotation].filter(Boolean);
       <a class="live-cta" href={data.url} target="_blank" rel="noopener">
         <span class="live-cta__label">{data.urlLabel}</span>
         <span class="live-cta__url">{data.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <>
+            <path d="M7 17L17 7" />
+            <path d="M8 7h9v9" />
+          </>
+        </svg>
       </a>
     )
   }
@@ -80,7 +94,21 @@ const meta = [data.author, entryPeriod(data), data.annotation].filter(Boolean);
       <a class="live-cta live-cta--end" href={data.url} target="_blank" rel="noopener">
         <span class="live-cta__label">{data.urlLabel}</span>
         <span class="live-cta__url">{data.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <>
+            <path d="M7 17L17 7" />
+            <path d="M8 7h9v9" />
+          </>
+        </svg>
       </a>
     )
   }

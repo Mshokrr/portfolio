@@ -1,6 +1,6 @@
 ---
-title: "I built an AI intern to learn AI engineering"
-bigTitle: "AI"
+title: 'I built an AI intern to learn AI engineering'
+bigTitle: 'AI'
 subtitle: 'Step 1 of 5: an LLM app that does not care which LLM it uses'
 emphasis: 'AI intern'
 headline: 'I built an {emphasis} to learn AI engineering'
@@ -82,7 +82,7 @@ It's deployed on Vercel, with the API key stored as a secret environment variabl
 
 - **An LLM call is just an HTTP request.** A model name, a system prompt, the message history and a token limit. That's most of it.
 - **The context window is all the model knows.** Whoever controls the history controls the model. To test this, I fed it a fake history in which it had "already" agreed to talk like a pirate. It happily kept going.
-- **Prompt engineering is mostly being specific.** Say exactly what you want instead of something vague, explain *why* a rule exists, show examples, say which rule wins when two conflict, and test every change against a fixed set of questions instead of trusting a single good reply.
+- **Prompt engineering is mostly being specific.** Say exactly what you want instead of something vague, explain _why_ a rule exists, show examples, say which rule wins when two conflict, and test every change against a fixed set of questions instead of trusting a single good reply.
 - **Keep the AI logic separate,** both from the interfaces and from any one provider. It's the same separation of concerns as anywhere else in software, and it pays off just as quickly.
 - **The tooling is part of the lesson.** uv versus Poetry, src-layout packaging, build backends, and how VS Code scopes interpreters and settings to a workspace.
 
