@@ -1,30 +1,46 @@
 ---
-// Career steps, one a row, ruled like a table on the four columns: the years,
-// the role and where, then a line on what it was. Each row opens its step's
-// page. On the homepage, the experience page and under a step.
-import { hrefOf, periodOf, type Post } from "../lib/content"
+// Career steps as a numbered index, one a row, ruled like a table on the four
+// columns: the number; the role and where, with a line on what it
+// was that comes in when you point at the row (always shown on touch screens);
+// then the years and the stack, set small. Each row opens its step's page. On
+// the homepage, the experience page and under a step.
+import { career, hrefOf, periodOf, type Post } from "../lib/content"
 
 interface Props {
   steps: Post[]
 }
 
 const { steps } = Astro.props
+
+/** A step's number, from its place in the whole career (latest first), so it's the same in every list. */
+const numberOf = (step: Post) => {
+  const at = career.findIndex((other) => other.id === step.id)
+  return String((at === -1 ? steps.indexOf(step) : at) + 1).padStart(2, "0")
+}
 ---
 
 <ol class="steps">
   {steps.map((step) => {
     const { data } = step
+    const description = data.subtitle ?? data.summary
+    const stack = (data.services ?? []).slice(0, 3)
     return (
       <li id={data.slug}>
         <a class="grid step" href={hrefOf(step)}>
-          <span class="tick period">{periodOf(step)}</span>
+          <span class="index" aria-hidden="true">
+            <span class="number">{numberOf(step)}</span>
+          </span>
           <span class="what">
             <span class="role display">{data.role ?? data.title}</span>
             <span class="where">
               {[data.client ?? data.title, data.location].filter(Boolean).join(" · ")}
             </span>
+            {description && <span class="description">{description}</span>}
           </span>
-          <span class="summary">{data.subtitle ?? data.summary}</span>
+          <span class="meta">
+            <span class="period">{periodOf(step)}</span>
+            {stack.length > 0 && <span class="stack">{stack.join(" · ")}</span>}
+          </span>
         </a>
       </li>
     )
@@ -42,50 +58,120 @@ const { steps } = Astro.props
     scroll-margin-top: 24px;
   }
   .step {
-    padding: 28px 0;
+    padding: 32px 0;
     border-top: 1px solid var(--grid);
-    align-items: first baseline;
+    align-items: center;
     text-decoration: none;
-    transition: background-color 0.15s ease-out;
+    transition: background-color 0.2s ease-out;
   }
-  .step:hover {
-    background: var(--band);
+  .step:hover,
+  .step:focus-visible {
+    background: color-mix(in srgb, var(--band) 60%, transparent);
   }
-  .period {
+  .step:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* The number, on the first column. */
+  .index {
     grid-column: 1;
-    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
   }
+  .number {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
   .what {
     grid-column: 2 / 4;
     display: grid;
     gap: 6px;
   }
   .role {
-    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-  .step:hover .role {
-    color: var(--accent);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
   }
   .where {
     color: var(--muted);
   }
-  .summary {
-    grid-column: 4;
+  /* The line on what it was: in when you point at the row or reach it with
+     the keyboard, held in place so nothing moves when it appears. */
+  .description {
+    max-width: 34em;
+    margin-top: 4px;
     font-family: var(--text);
     font-size: 1.05rem;
     line-height: 1.5;
     color: var(--muted);
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.25s ease-out,
+      transform 0.25s ease-out;
   }
-  /* One column on a phone (as every grid): the years, then the role, then the line. */
+  .step:hover .description,
+  .step:focus-visible .description {
+    opacity: 1;
+    transform: none;
+  }
+  /* Without a pointer that hovers (phones, tablets), it's always there. */
+  @media (hover: none) {
+    .description {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .description {
+      transition: none;
+    }
+  }
+
+  /* The years and the stack, small and spaced, at the end of the row. */
+  .meta {
+    grid-column: 4;
+    display: grid;
+    gap: 6px;
+    justify-items: end;
+    text-align: right;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .period {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .stack {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* One column on a phone (as every grid): the number, the role, then the
+     years and the stack, all from the left. */
   @media (max-width: 860px) {
+    .step {
+      padding: 28px 0;
+      align-items: start;
+    }
     .what {
       margin-top: 8px;
     }
-    .summary {
-      margin-top: 12px;
+    .description {
+      opacity: 1;
+      transform: none;
+    }
+    .meta {
+      margin-top: 14px;
+      justify-items: start;
+      text-align: left;
     }
   }
 </style>
