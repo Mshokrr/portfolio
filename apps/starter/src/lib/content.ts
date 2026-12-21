@@ -85,6 +85,9 @@ export const owner = users[0]?.data
 /** The site's name: in every page's title, the header, link previews, covers and the feed. */
 export const siteName = "Mohamed Shokr"
 
+/** The header's live clock: where the site's owner is, and that place's time zone. */
+export const clock = { city: "Cairo", timeZone: "Africa/Cairo" }
+
 /** Where else to find the site's owner, in the order they're shown (the homepage and the footer). */
 export const social = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/mshokrr/" },

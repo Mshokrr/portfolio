@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css"
-import { feed, leadPhoto, search, siteName, type Photo } from "../lib/content"
+import { clock, feed, leadPhoto, search, siteName, type Photo } from "../lib/content"
 import { Font, getImage } from "astro:assets"
 import ContactForm from "../components/ContactForm.astro"
 import Search from "../components/Search.astro"
@@ -106,6 +106,12 @@ const nav = [
         <a href="/" class="wordmark display">
           {siteName}
         </a>
+        {/* The time where I am, kept current by the script below; hidden without JavaScript. */}
+        <p class="clock" data-clock data-time-zone={clock.timeZone} hidden>
+          <span class="city">{clock.city}</span>
+          <span aria-hidden="true"> · </span>
+          <time>--:--:--</time>
+        </p>
         <nav aria-label="Main">
           {nav.map(({ href, label, current }) => (
             <a href={href} aria-current={current ? "page" : undefined}>
@@ -150,6 +156,56 @@ const nav = [
 </html>
 
 <script>
+  // The header's band: transparent at the top of the page, translucent once
+  // it scrolls. Checked on load too, for a page reopened part-way down.
+  const header = document.querySelector<HTMLElement>(".site-header")
+  if (header) {
+    let queued = false
+    const update = () => {
+      queued = false
+      header.toggleAttribute("data-at-top", window.scrollY <= 4)
+    }
+    update()
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!queued) {
+          queued = true
+          requestAnimationFrame(update)
+        }
+      },
+      { passive: true }
+    )
+  }
+
+  // The header's clock: the time where I am, to the second.
+  const clockEl = document.querySelector<HTMLElement>("[data-clock]")
+  const timeEl = clockEl?.querySelector("time")
+  if (clockEl && timeEl) {
+    const format = new Intl.DateTimeFormat("en-GB", {
+      timeZone: clockEl.dataset.timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    })
+    const tick = () => {
+      const now = new Date()
+      timeEl.textContent = format.format(now)
+      timeEl.dateTime = now.toISOString()
+    }
+    tick()
+    clockEl.hidden = false
+    // On the next whole second, then every second.
+    setTimeout(
+      () => {
+        tick()
+        setInterval(tick, 1000)
+      },
+      1000 - (Date.now() % 1000)
+    )
+  }
+
   // The theme button: light or dark, remembered in this browser. Until it's
   // pressed, the page follows the system's setting, also when it changes.
   const root = document.documentElement
@@ -198,13 +254,47 @@ const nav = [
   main:focus {
     outline: none;
   }
+  /* The header stays at the top as the page scrolls, on a band of the paper
+     that lets what passes underneath show through, blurred. The band runs
+     from window edge to window edge (the frame is centred); the rule under
+     the header keeps to the frame, as the grid does. */
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     align-items: center;
     padding: 28px 0;
     border-bottom: 1px solid var(--grid);
   }
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    background: color-mix(in srgb, var(--paper) 72%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+    transition: opacity 0.25s ease-out;
+  }
+  /* At the top of the page there's nothing to blur, so the band steps aside
+     and the grid shows through; it fades in as soon as the page scrolls. The
+     script below sets data-at-top, so without JavaScript the band just stays. */
+  .site-header[data-at-top]::before {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header::before {
+      transition: none;
+    }
+  }
+  /* Where the browser can't blur, the band is solid. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header::before {
+      background: var(--paper);
+    }
+  }
   .wordmark {
-    grid-column: 1 / 3;
+    grid-column: 1;
     font-family: var(--sans);
     font-size: 1.35rem;
     font-weight: 700;
@@ -212,6 +302,22 @@ const nav = [
     letter-spacing: 0.08em;
     text-decoration: none;
     white-space: nowrap;
+  }
+  /* The live clock, in small spaced capitals on the second column's guide. */
+  .clock {
+    grid-column: 2;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .clock .city {
+    color: var(--ink);
+    font-weight: 600;
   }
   .site-header nav {
     grid-column: 3 / 5;
@@ -341,6 +447,13 @@ const nav = [
   }
   /* The header stays on one row, wordmark and nav, until the nav no longer
      fits beside the wordmark (below 640px, with four links). */
+  /* Below the full grid the clock steps aside, to keep the header to the
+     wordmark and the nav. */
+  @media (max-width: 860px) {
+    .clock {
+      display: none !important;
+    }
+  }
   @media (min-width: 641px) and (max-width: 860px) {
     .site-header {
       display: flex;
